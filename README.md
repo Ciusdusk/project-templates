@@ -10,6 +10,11 @@ Use this repository as a GitHub template. Once it is enabled as a template and p
 gh repo create my-project --template Ciusdusk/project-templates --private --clone
 ```
 
+For this template's short-lived issue branches, enable [automatic branch deletion](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-the-automatic-deletion-of-branches) after merge. If your project reuses branches such as `develop` or `release/*` across PRs, protect them from deletion first or leave this setting off.
+
+1. In the **new repository** on GitHub, open **Settings → General** as a repository admin.
+2. Under **Pull Requests**, select **Automatically delete head branches**. This affects remote branches only.
+
 Replace this README with the new project's purpose and usage, fill in [project configuration](docs/project.md), and create or select that project's own Linear project before starting issue-based work. Do not copy the template's Linear identity into a derived project. The template does not grant permissions to push, create pull requests, or merge.
 
 ## Included files
