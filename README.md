@@ -16,8 +16,9 @@ Replace this README with the new project's purpose and usage, fill in [project c
 
 - [AGENTS.md](AGENTS.md): entry point for coding agents.
 - [Project configuration](docs/project.md): replace the placeholders for each derived project.
-- [Issue conventions](docs/issue-tracker.md): common Linear workflow.
-- [Development workflow](docs/development-workflow.md): Git, verification, and review.
+- [Issue conventions](docs/agents/issue-tracker.md): common Linear workflow.
+- [Development workflow](docs/agents/development-workflow.md): Git, verification, and review.
+- [Domain docs](docs/agents/domain.md): shared terminology and architecture decisions.
 - [PR template](.github/pull_request_template.md): standard PR sections.
 
 ## Template maintenance
