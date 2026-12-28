@@ -25,6 +25,7 @@ Replace this README with the new project's purpose and usage, fill in [project c
 - [Development workflow](docs/agents/development-workflow.md): Git, verification, and review.
 - [Domain docs](docs/agents/domain.md): shared terminology and architecture decisions.
 - [PR template](.github/pull_request_template.md): standard PR sections.
+- [Git ignore rules](.gitignore): common local artifacts and environment files; already-tracked secrets are not protected by ignore rules.
 
 ## Template maintenance
 
