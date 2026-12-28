@@ -202,6 +202,7 @@ action never implies approval for the next.
    - The user explicitly approves the merge.
 
    Use **Squash and merge** by default so each PR adds one commit to `main`.
+   Obtain explicit user confirmation before using any other merge method.
    Use **Rebase and merge** when individual changes should remain separate
    in a linear history. Use **Create a merge commit** when the original
    commits and branch history must be preserved.
@@ -221,7 +222,9 @@ and the acceptance criteria are met.
    Do not interrupt another task or reset a divergent branch.
 4. Before cleanup, confirm the local issue branch tip matches the final PR
    head SHA and there are no uncommitted changes. Check for untracked and
-   ignored files worth keeping, including `.env`. From outside the directory,
+   ignored files worth keeping, including `.env`. If any must be preserved,
+   skip worktree removal and report the files to the user.
+   From outside the directory,
    remove only a clean temporary worktree created for this task with
    `git worktree remove <path>`. Forced removal requires explicit user approval.
 5. Confirm no worktree still uses the issue branch, then run
