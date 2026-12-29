@@ -16,7 +16,7 @@ The Initialize template workflow runs on the initial default-branch creation eve
 gh repo clone my-project
 ```
 
-It derives the project name, repository identity, default branch, and optional description from GitHub. It leaves unknown project details (including Linear configuration) for later, updates README and project configuration, and removes its own workflow. It replaces the single generated initial commit with `chore: initialize <name>` only after checking the template origin, exact triggering SHA, single-commit history, original placeholders, and unchanged remote refs. It uses an explicit force-with-lease, not an unrestricted force push.
+It derives the project name, repository identity, default branch, and optional description from GitHub. It leaves unknown project details (including Linear configuration) for later, updates README and project configuration, and removes the initialization workflow and its helper script. It replaces the single generated initial commit with `chore: initialize <name>` only after checking the template origin, exact triggering SHA, single-commit history, original placeholders, and unchanged remote refs. It uses an explicit force-with-lease, not an unrestricted force push.
 
 Do not push new commits or enable main branch restrictions before initialization finishes. If the workflow fails or is skipped, inspect its result; do not force-push manually. Keep the source template public: a generated repository's scoped token cannot verify the provenance of a private template, so initialization intentionally stops in that case. No PAT or additional project runtime is required. The workflow uses the repository's temporary token with contents write access and does not change repository settings.
 
