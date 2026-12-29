@@ -4,7 +4,7 @@ A language-independent starter repository for personal projects. It includes com
 
 ## Start a new project
 
-Use this repository as a GitHub template. Once it is enabled as a template and published, create an independent repository:
+On GitHub, select **Use this template** > **Create a new repository**, choose a name and visibility, and optionally enter a description. Leave **Include all branches** disabled. Alternatively, use the GitHub CLI:
 
 ```sh
 gh repo create my-project --template Ciusdusk/project-templates --private
