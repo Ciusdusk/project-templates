@@ -1,6 +1,5 @@
 import json
 import os
-import re
 import subprocess
 from pathlib import Path
 
@@ -14,27 +13,19 @@ def require(condition, message):
     if not condition:
         raise SystemExit(message)
 
-def command(*args):
-    return subprocess.check_output(args, text=True).strip()
-
 def git(*args):
-    return command("git", *args)
-
-def run_git(*args):
-    subprocess.run(["git", *args], check=True)
+    return subprocess.check_output(["git", *args], text=True).strip()
 
 require(repository.lower() != template.lower(), "Source template is protected.")
-require(re.fullmatch(r"[0-9a-f]{40}", sha), "Unexpected triggering SHA.")
 require(
     event.get("created") is True
-    and event.get("deleted") is False
     and event.get("before") == "0" * 40
     and event.get("after") == sha
     and event.get("ref") == ref,
     "Not the original branch creation event.",
 )
 
-repo = json.loads(command("gh", "api", f"repos/{repository}"))
+repo = json.loads(subprocess.check_output(["gh", "api", f"repos/{repository}"], text=True))
 source = repo.get("template_repository") or {}
 require(
     repo.get("full_name", "").lower() == repository.lower()
@@ -44,10 +35,13 @@ require(
     and ref == f"refs/heads/{repo['default_branch']}",
     "Repository provenance or default branch does not match.",
 )
-require(git("rev-parse", "HEAD") == sha, "Checkout does not match event.")
-require(git("rev-list", "--count", "HEAD") == "1", "Expected exactly one commit.")
-require(git("log", "-1", "--format=%s") == "Initial commit", "Unexpected initial commit.")
-require(not git("status", "--porcelain"), "Working tree is not clean.")
+require(
+    git("rev-parse", "HEAD") == sha
+    and git("rev-list", "--count", "HEAD") == "1"
+    and git("log", "-1", "--format=%s") == "Initial commit"
+    and not git("status", "--porcelain"),
+    "Expected the original single initial commit and a clean checkout.",
+)
 require(
     git("ls-remote", "--heads", "--tags", "origin") == f"{sha}\t{ref}",
     "Remote changed or contains additional branches or tags.",
@@ -60,6 +54,7 @@ config = Path("docs/project.md")
 workflow = Path(".github/workflows/use-template.yml")
 script = Path(".github/scripts/init-template.py")
 text = config.read_text(encoding="utf-8")
+readme_text = readme.read_text(encoding="utf-8")
 replacements = {
     "- Project name: `<name>`": f"- Project name: `{name}`",
     "- GitHub repository: `<owner/repository>`": f"- GitHub repository: `{repository}`",
@@ -69,10 +64,8 @@ replacements = {
 if description:
     replacements["- Purpose: `<problem, intended users, deliverable>`"] = f"- Purpose: {description}"
 require(
-    readme.read_text(encoding="utf-8").startswith("# Project Templates\n")
-    and "## Template maintenance" in readme.read_text(encoding="utf-8")
-    and workflow.is_file()
-    and script.is_file()
+    readme_text.startswith("# Project Templates\n")
+    and "## Template maintenance" in readme_text
     and all(text.count(old) == 1 for old in replacements),
     "Template placeholders are missing or have already been initialized.",
 )
@@ -88,20 +81,19 @@ readme.write_text(
     "[issue conventions](docs/agents/issue-tracker.md).\n",
     encoding="utf-8",
 )
-run_git("add", "--", str(readme), str(config))
-run_git("rm", "--", str(workflow), str(script))
-run_git("diff", "--cached", "--check")
-run_git(
+git("add", "--", str(readme), str(config))
+git("rm", "--", str(workflow), str(script))
+git("diff", "--cached", "--check")
+git(
     "-c", "user.name=github-actions[bot]",
     "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
     "commit", "--amend", "-m", f"chore: initialize {name}",
 )
-require(git("rev-list", "--count", "HEAD") == "1", "Unexpected history after amend.")
 require(
     set(git("diff", "--name-only", sha, "HEAD").splitlines())
     == {str(readme), str(config), str(workflow), str(script)},
     "Unexpected changes in initialization commit.",
 )
 # Explicit lease prevents any concurrent changes from being overwritten.
-run_git("push", f"--force-with-lease={ref}:{sha}", "origin", f"HEAD:{ref}")
+git("push", f"--force-with-lease={ref}:{sha}", "origin", f"HEAD:{ref}")
 print("Initialization completed:", git("rev-parse", "HEAD"))
