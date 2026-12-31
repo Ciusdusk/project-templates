@@ -1,6 +1,5 @@
 shared_files:
   - docs/agents/development-workflow.md
-  - docs/agents/assets/development-workflow.svg
   - .github/pull_request_template.md
 
 targets:
