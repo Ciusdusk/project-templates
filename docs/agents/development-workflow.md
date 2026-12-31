@@ -82,7 +82,14 @@ or dependencies.
 If verification fails, report the failure and do not commit without explicit
 user approval.
 
-### Stage and commit
+### Propose a commit
+
+When an independent unit of work is complete and all relevant checks pass,
+review the intended changes and give the user a copy-ready
+[commit message](#commit-messages). Stop there by default. Leave staging
+and committing to the user unless they explicitly request those actions.
+
+### Stage and commit on request
 
 - Before staging, review `git status`, `git diff`, and `git diff --staged`.
   Inspect any untracked files you intend to add.
@@ -98,13 +105,6 @@ user approval.
   unrelated refactoring, formatting, and other tasks. Split commits by purpose
   rather than file or line count. Keep the project buildable and testable
   after each commit whenever possible.
-
-### Automatic commits and permissions
-
-Codex may run `git add` and `git commit` locally without further approval.
-Commit when one independent unit of work is complete, all relevant checks
-pass, and review of the staged diff confirms that every change is authorized.
-Honor any user request to defer commits.
 
 Obtain explicit user approval before running `git commit --amend`,
 `git rebase`, `git reset`, or `git push`. Any other history rewrite also
@@ -211,11 +211,24 @@ action never implies approval for the next.
    in a linear history. Use **Create a merge commit** when the original
    commits and branch history must be preserved.
 
-Record progress and evidence in [Linear](issue-tracker.md), including commit
-IDs and the PR link when available. Mark Done only after the PR is merged
-and the acceptance criteria are met.
+## Task handoff
+
+Before pausing for approval or handing off a completed task or stage:
+
+1. Compare the Linear issue's status and progress notes with the work done.
+   Apply authorized [status transitions](issue-tracker.md#issue-status-transitions)
+   and record missing evidence, including checks, commit IDs and the PR link
+   when available. Report the current status and any pending updates, with
+   the reason each is blocked.
+2. Tell the user the current stage, what changed, which checks passed, failed
+   or were skipped, and the next action. Identify any approval needed for
+   that action. If nothing remains, say so.
 
 ## After merge
+
+When you learn the PR was merged, including by the user or while work was
+paused, complete the remaining steps before [handoff](#task-handoff).
+A Done issue does not establish that local cleanup is complete.
 
 1. Confirm GitHub reports the PR as merged into `main`. Record the PR URL,
    the final PR head SHA, and the resulting commit SHA on `main`.
@@ -236,8 +249,9 @@ and the acceptance criteria are met.
    squash merge, Codex may use `git branch -D <branch>` only when all cleanup
    checks above passed. Any other forced deletion requires explicit approval.
 6. Record the PR link and resulting commit SHA in Linear. Mark the issue Done
-   once the acceptance criteria are met. Report the merge, cleanup results,
-   and any remaining work.
+   once the acceptance criteria are met. Report the merge and issue status
+   separately from local cleanup. Account for the worktree and branch,
+   giving a specific reason for each skipped step.
 
 If a safety check fails or cannot be verified, preserve the affected worktree
 and branch, report the reason, and continue independent steps.
