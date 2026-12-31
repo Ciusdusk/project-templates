@@ -6,6 +6,8 @@ targets:
   Ciusdusk/skills:
     additional_files: []
     required_checks: []
+    bootstrap: c1eb92e5415f9b4c46d4a25db5bf0a4c86d1e82d
   Ciusdusk/lunaris:
     additional_files: []
     required_checks: [check]
+    bootstrap: c1eb92e5415f9b4c46d4a25db5bf0a4c86d1e82d
