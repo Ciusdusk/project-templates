@@ -1,0 +1,58 @@
+name: Sync shared templates
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  targets:
+    if: >-
+      github.repository == 'Ciusdusk/project-templates' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || vars.TEMPLATE_SYNC_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+    outputs:
+      repositories: ${{ steps.config.outputs.repositories }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - id: config
+        run: echo "repositories=$(/usr/bin/python3 .github/scripts/sync-template.py)" >> "$GITHUB_OUTPUT"
+
+  sync:
+    needs: targets
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        repository: ${{ fromJSON(needs.targets.outputs.repositories) }}
+    concurrency: template-sync-${{ matrix.repository }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install synchronization dependencies
+        run: python3 -m pip install --disable-pip-version-check PyYAML==6.0.2
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        id: app
+        with:
+          app-id: ${{ vars.TEMPLATE_SYNC_APP_ID }}
+          private-key: ${{ secrets.TEMPLATE_SYNC_PRIVATE_KEY }}
+          owner: Ciusdusk
+          repositories: ${{ matrix.repository }}
+      - name: Compare and synchronize
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          TARGET: Ciusdusk/${{ matrix.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          args=(--target "$TARGET")
+          if [[ "$EVENT" == push ]]; then args+=(--apply); fi
+          /usr/bin/python3 .github/scripts/sync-template.py "${args[@]}"

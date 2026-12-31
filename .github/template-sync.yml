@@ -1,0 +1,12 @@
+shared_files:
+  - docs/agents/development-workflow.md
+  - docs/agents/assets/development-workflow.svg
+  - .github/pull_request_template.md
+
+targets:
+  Ciusdusk/skills:
+    additional_files: []
+    required_checks: []
+  Ciusdusk/lunaris:
+    additional_files: []
+    required_checks: [check]
