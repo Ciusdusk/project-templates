@@ -82,7 +82,12 @@ readme.write_text(
     encoding="utf-8",
 )
 git("add", "--", str(readme), str(config))
-git("rm", "--", str(workflow), str(script))
+source_only = [
+    str(workflow), str(script), ".github/workflows/sync-template.yml",
+    ".github/scripts/sync-template.py", ".github/scripts/test_sync.py",
+    ".github/template-sync.yml", ".agents/agent-permissions.yml",
+]
+git("rm", "--", *source_only)
 git("diff", "--cached", "--check")
 git(
     "-c", "user.name=github-actions[bot]",
@@ -91,7 +96,7 @@ git(
 )
 require(
     set(git("diff", "--name-only", sha, "HEAD").splitlines())
-    == {str(readme), str(config), str(workflow), str(script)},
+    == {str(readme), str(config), *source_only},
     "Unexpected changes in initialization commit.",
 )
 # Explicit lease prevents any concurrent changes from being overwritten.
