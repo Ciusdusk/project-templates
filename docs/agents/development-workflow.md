@@ -64,7 +64,11 @@ operations disabled unless a specific project need is documented.
 
 ### Local commits
 
-After a verified independent unit, review the diff and propose a
+Before committing, use the `code-review` skill against the target branch. If
+unavailable, review against repository standards and issue acceptance criteria.
+Resolve findings and rerun relevant checks.
+
+After a verified and reviewed independent unit, propose a
 [commit message](#commit-messages). Stage and commit only on request unless
 `local.auto_commit: true`, and auto-stage only when `local.auto_stage: true`.
 Always honor a request to defer.
@@ -105,9 +109,9 @@ PR creation or merge. Approval for one action does not authorize another.
    state for approval before creation. Keep drafts In Progress. Before review,
    verify the full diff, checks and pushed commits, obtain approval, then move
    the issue to In Review.
-3. **Review.** Check scope, correctness, security, performance, tests,
-   unnecessary changes and review findings. Fix in scope, revalidate and obey
-   push approval rules.
+3. **PR review.** Confirm the final diff and applicable checks. Reuse the
+   pre-commit review for unchanged code; review new changes, revalidate fixes
+   and obey push approval rules.
 4. **Merge.** Require a ready PR, passing CI or recorded applicable local
    checks, resolved blockers, no conflicts and explicit approval. Squash by
    default. Ordinary squash subjects are
